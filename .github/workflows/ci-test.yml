@@ -1,0 +1,10 @@
+name: ci-test
+on: push
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo ok > ci-test.txt && git config user.name bot && git config user.email bot@example.com && git add ci-test.txt && git commit -m test && git push
