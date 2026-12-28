@@ -1,10 +1,24 @@
-name: ci-test
+name: import-display-cal
 on: push
 permissions:
   contents: write
 jobs:
-  test:
+  import:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: echo ok > ci-test.txt && git config user.name bot && git config user.email bot@example.com && git add ci-test.txt && git commit -m test && git push
+        with:
+          ref: feat/display-cal-gamma-tone
+          fetch-depth: 0
+      - name: Download v2.1 bundle
+        run: curl -L --fail --retry 3 -o /tmp/bundle.zip "https://aka.doubaocdn.com/s/zULW2sRP1L"
+      - name: Extract bundle
+        run: unzip -o /tmp/bundle.zip -d .
+      - name: Commit and push to feature branch
+        run: |
+          git config user.name "W3141592"
+          git config user.email "118348308+W3141592@users.noreply.github.com"
+          git add src/modules/a7r3_display_cal.c src/modules/a7r3_display_cal.h src/modules/a7r3_display_cal_math.h src/modules/a7r3_display_cal_font.h src/modules/a7r3_config.c src/modules/a7r3_native_tab7.c src/modules/a7r3_feature_stubs.c tools/gen_dcal_font.py docs/OPERATION_MANUAL.md docs/ARCHITECTURE.md docs/TODO.md
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "feat(display_cal): add Gamma LUT and 15-axis rear LCD calibration (v2.1)"
+          git push origin HEAD:feat/display-cal-gamma-tone
